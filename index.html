@@ -220,11 +220,14 @@
         let typeClass = "";
         let descText = "";
 
+        // 確保標籤預設是顯示的
+        typeDisplay.style.display = 'inline-block';
+
         // 判斷角度類型
         if (degrees === 0) {
-            typeText = "零角";
-            typeClass = "type-zero";
-            descText = "兩條邊重合，角度為 0°";
+            // 用戶要求：不顯示「零角」標籤，只顯示度數
+            typeDisplay.style.display = 'none';
+            descText = "起始位置";
         } else if (degrees > 0 && degrees < 90) {
             typeText = "銳角 (Acute Angle)";
             typeClass = "type-acute";
