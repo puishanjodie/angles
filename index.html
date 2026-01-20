@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>角度探索學習角</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            padding: 30px;
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--text-color);
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .canvas-container {
+            position: relative;
+            margin: 0 auto;
+            width: 300px;
+            height: 300px;
+        }
+
+        canvas {
+            background-color: #fff;
+            border-radius: 50%;
+            border: 2px solid #e1e1e1;
+        }
+
+        .info-panel {
+            margin-top: 20px;
+            min-height: 120px;
+        }
+
+        .angle-value {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            line-height: 1;
+        }
+
+        .angle-type {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 10px 0;
+            padding: 5px 15px;
+            border-radius: 50px;
+            display: inline-block;
+            color: white;
+            transition: background-color 0.3s ease;
+        }
+
+        .angle-desc {
+            color: #666;
+            font-size: 1rem;
+            margin-bottom: 20px;
+        }
+
+        .slider-container {
+            margin-top: 30px;
+            padding: 0 20px;
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 15px;
+            border-radius: 10px;
+            background: #d3d3d3;
+            outline: none;
+            opacity: 0.7;
+            transition: opacity .2s;
+        }
+
+        input[type=range]:hover {
+            opacity: 1;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            box-shadow: 0 0 5px rgba(0,0,0,0.3);
+        }
+
+        input[type=range]::-moz-range-thumb {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            box-shadow: 0 0 5px rgba(0,0,0,0.3);
+        }
+
+        /* 顏色定義 */
+        .type-zero { background-color: #95a5a6; }
+        .type-acute { background-color: #2ecc71; }
+        .type-right { background-color: #e74c3c; }
+        .type-obtuse { background-color: #f39c12; }
+        .type-straight { background-color: #9b59b6; }
+        .type-reflex { background-color: #3498db; }
+        .type-full { background-color: #34495e; }
+
+        .btn-group {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-preset {
+            background: none;
+            border: 1px solid #ddd;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        
+        .btn-preset:hover {
+            background-color: #f0f0f0;
+            transform: translateY(-2px);
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📐 角度學習角</h1>
+    
+    <div class="canvas-container">
+        <canvas id="angleCanvas" width="300" height="300"></canvas>
+    </div>
+
+    <div class="info-panel">
+        <div class="angle-value"><span id="degreeDisplay">45</span>°</div>
+        <div class="angle-type type-acute" id="typeDisplay">銳角</div>
+        <div class="angle-desc" id="descDisplay">大於 0° 且小於 90° 的角</div>
+    </div>
+
+    <div class="slider-container">
+        <input type="range" min="0" max="360" value="45" id="angleSlider">
+    </div>
+
+    <div class="btn-group">
+        <button class="btn-preset" onclick="setAngle(45)">銳角範例</button>
+        <button class="btn-preset" onclick="setAngle(90)">直角</button>
+        <button class="btn-preset" onclick="setAngle(135)">鈍角範例</button>
+        <button class="btn-preset" onclick="setAngle(180)">平角</button>
+        <button class="btn-preset" onclick="setAngle(270)">反角範例</button>
+        <button class="btn-preset" onclick="setAngle(360)">周角</button>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('angleCanvas');
+    const ctx = canvas.getContext('2d');
+    const slider = document.getElementById('angleSlider');
+    const degreeDisplay = document.getElementById('degreeDisplay');
+    const typeDisplay = document.getElementById('typeDisplay');
+    const descDisplay = document.getElementById('descDisplay');
+
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const radius = 100;
+
+    // 初始繪製
+    drawAngle(45);
+
+    // Slider 事件監聽
+    slider.addEventListener('input', (e) => {
+        const val = parseInt(e.target.value);
+        drawAngle(val);
+        updateInfo(val);
+    });
+
+    // 設定特定角度的輔助函式
+    function setAngle(val) {
+        slider.value = val;
+        drawAngle(val);
+        updateInfo(val);
+    }
+
+    function updateInfo(degrees) {
+        degreeDisplay.textContent = degrees;
+        let typeText = "";
+        let typeClass = "";
+        let descText = "";
+
+        // 判斷角度類型
+        if (degrees === 0) {
+            typeText = "零角";
+            typeClass = "type-zero";
+            descText = "兩條邊重合，角度為 0°";
+        } else if (degrees > 0 && degrees < 90) {
+            typeText = "銳角 (Acute Angle)";
+            typeClass = "type-acute";
+            descText = "大於 0° 且小於 90° 的角";
+        } else if (degrees === 90) {
+            typeText = "直角 (Right Angle)";
+            typeClass = "type-right";
+            descText = "等於 90° 的角，兩邊互相垂直";
+        } else if (degrees > 90 && degrees < 180) {
+            typeText = "鈍角 (Obtuse Angle)";
+            typeClass = "type-obtuse";
+            descText = "大於 90° 且小於 180° 的角";
+        } else if (degrees === 180) {
+            typeText = "平角 (Straight Angle)";
+            typeClass = "type-straight";
+            descText = "等於 180° 的角，兩邊成一直線";
+        } else if (degrees > 180 && degrees < 360) {
+            typeText = "反角 (Reflex Angle)";
+            typeClass = "type-reflex";
+            descText = "大於 180° 且小於 360° 的角";
+        } else if (degrees === 360) {
+            typeText = "周角 (Round Angle)";
+            typeClass = "type-full";
+            descText = "等於 360° 的角，繞了一整圈回到原點";
+        }
+
+        typeDisplay.textContent = typeText;
+        typeDisplay.className = `angle-type ${typeClass}`;
+        descDisplay.textContent = descText;
+    }
+
+    function drawAngle(degrees) {
+        // 清除畫布
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // 轉換為弧度 (Canvas 使用弧度)
+        // 為了讓 0 度在 3 點鐘方向，且順時針增加，我們需要一點計算
+        // Canvas 預設 0 是 3 點鐘，順時針為正，這剛好符合數學定義
+        const radians = degrees * (Math.PI / 180);
+
+        // 1. 繪製填充區域 (扇形)
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        // 如果是反角，我們希望它填充外側，這裡直接畫弧即可
+        ctx.arc(centerX, centerY, radius / 3, 0, radians, false); // 縮小的半徑用於填充
+        ctx.lineTo(centerX, centerY);
+        ctx.fillStyle = getFillColor(degrees);
+        ctx.fill();
+
+        // 2. 繪製基準線 (0度) - 黑色
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.lineTo(centerX + radius, centerY);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#333';
+        ctx.stroke();
+
+        // 3. 繪製動態線 - 紅色
+        // 計算終點座標
+        const endX = centerX + radius * Math.cos(radians);
+        const endY = centerY + radius * Math.sin(radians);
+
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.lineTo(endX, endY);
+        ctx.strokeStyle = '#e74c3c';
+        ctx.stroke();
+
+        // 4. 繪製中心點
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, 6, 0, 2 * Math.PI);
+        ctx.fillStyle = '#333';
+        ctx.fill();
+        
+        // 5. 特殊標記：如果是直角，畫一個小方塊
+        if (degrees === 90) {
+            drawRightAngleSymbol();
+        }
+    }
+
+    function drawRightAngleSymbol() {
+        const size = 15;
+        ctx.beginPath();
+        ctx.strokeStyle = '#333';
+        ctx.lineWidth = 2;
+        ctx.moveTo(centerX + size, centerY);
+        ctx.lineTo(centerX + size, centerY + size);
+        ctx.lineTo(centerX, centerY + size);
+        ctx.stroke();
+    }
+
+    function getFillColor(deg) {
+        // 讓填充顏色稍微淡一點，配合 CSS 定義的顏色
+        if (deg === 0) return 'rgba(149, 165, 166, 0.3)';
+        if (deg < 90) return 'rgba(46, 204, 113, 0.3)';
+        if (deg === 90) return 'rgba(231, 76, 60, 0.3)';
+        if (deg < 180) return 'rgba(243, 156, 18, 0.3)';
+        if (deg === 180) return 'rgba(155, 89, 182, 0.3)';
+        if (deg < 360) return 'rgba(52, 152, 219, 0.3)';
+        return 'rgba(52, 73, 94, 0.3)';
+    }
+</script>
+
+</body>
+</html>
